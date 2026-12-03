@@ -1514,8 +1514,8 @@ function marker(p){mk.position.set(p.x,Hg(p.x,p.z)+.08,p.z);mk.visible=true;mkT=
 let last=performance.now(),fpsA=0,fpsN=0,tAll=0;
 function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w<h?62:50;camera.updateProjectionMatrix();snowM.uniforms.uPR.value=renderer.getPixelRatio()*h/900}
 addEventListener('resize',resize);
-function frame(now){requestAnimationFrame(frame);let dt=Math.min(.05,(now-last)/1000);last=now;update(dt);
- renderer.render(scene,camera);fpsCheck(dt)}
+function frame(now){requestAnimationFrame(frame);const rdt=(now-last)/1000;let dt=Math.min(.05,rdt);last=now;update(dt);
+ renderer.render(scene,camera);fpsCheck(rdt)}
 function update(dt){tAll+=dt;UT.value=tAll;stepTQ(dt);
  moveHero(dt);heroAnim(dt,tAll);if(MODE==='final')finT+=dt;
  if(MODE==='final'){let da=((hero.fh-hero.h+Math.PI)%TAU+TAU)%TAU-Math.PI;hero.h+=da*Math.min(1,dt*3);rainbowM.uniforms.uA.value=Math.min(1,rainbowM.uniforms.uA.value+dt*.35)}
@@ -1530,8 +1530,11 @@ function update(dt){tAll+=dt;UT.value=tAll;stepTQ(dt);
  camTarget(dt,tAll);snowM.uniforms.uC.value.copy(camera.position);
  sun.position.set(hero.x-30,hero.y+48,hero.z-22);sun.target.position.set(hero.x,hero.y,hero.z);
 }
-function fpsCheck(dt){fpsA+=dt;fpsN++;if(fpsA>3){const f=fpsN/fpsA;fpsA=0;fpsN=0;const minD=IS_TOUCH?1:Math.min(1.5,DPR0);if(f<38&&DPR>minD){DPR=Math.max(minD,DPR-.25);renderer.setPixelRatio(DPR);resize()}else if(f<32&&!lowQ){lowQ=1;snowG.setDrawRange(0,Math.floor(SNN*.5));if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}sun.shadow.mapSize.set(1024,1024)}else if(f<30&&lowQ===1&&IS_TOUCH&&DPR>.8){lowQ=2;DPR=Math.max(.8,DPR-.2);renderer.setPixelRatio(DPR);resize()}}}
-let lowQ=0;
+function fpsCheck(dt){if(dt>.2||document.hidden||MODE!=='play'){fpsA=0;fpsN=0;return}fpsA+=dt;fpsN++;if(fpsA<4)return;const f=fpsN/fpsA;fpsA=0;fpsN=0;
+ if(f>=26){badN=0;return}if(++badN<2)return;badN=0;const minD=Math.min(DPR0,IS_TOUCH?1.5:1.25);
+ if(!lowQ){lowQ=1;snowG.setDrawRange(0,Math.floor(SNN*.5));if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}sun.shadow.mapSize.set(1024,1024)}
+ else if(DPR>minD){DPR=Math.max(minD,DPR-.25);renderer.setPixelRatio(DPR);resize()}}
+let lowQ=0,badN=0;
 
 /* ======================= UI ======================= */
 function pickOpen(){PTAB=SET.c==='a'?(PTAB||'s'):SET.c;pickUI();show('pick',1)}
